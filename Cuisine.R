@@ -61,16 +61,16 @@ testSet <- testSet %>%
 ## recipes
 cook_recipe <- recipe(cuisine ~ ingredients, data = trainSet) %>%
         step_mutate(ingredients = tokenlist(ingredients)) %>%
-        step_tokenfilter(ingredients, max_tokens = 750) %>%
+        step_tokenfilter(ingredients, max_tokens = 1500) %>%
         step_tfidf(ingredients)
 
 
 
 ## fit model (try svm or xgboost)
-cook_mod <- boost_tree(trees = tune(),
+cook_mod <- boost_tree(trees = 350,
                       tree_depth = 7,
-                      min_n = 5,
-                      learn_rate = tune(),
+                      min_n = 6,
+                      learn_rate = 0.05,
                       loss_reduction = 0,
                       sample_size = 1) %>%
               set_mode("classification") %>%
@@ -93,7 +93,7 @@ submission <- tibble(
   cuisine = cook_preds$.pred_class
 )
 
-write.csv(submission, "submission_rf.csv", row.names = FALSE)
+write.csv(submission, "submission_rf4.csv", row.names = FALSE)
 
 
 
